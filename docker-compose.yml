@@ -1,0 +1,28 @@
+services:
+  mongodb:
+    image: mongo:latest
+    container_name: cv-manager-mongodb
+    ports:
+      - ${MONGO_PORT}:${MONGO_PORT}
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PWD}
+    volumes:
+      - mongodb_data:/data/db
+
+  app:
+    env_file:
+      - .env
+    build: .
+    container_name: cv-manager-go
+    ports:
+      - "${PORT}:${PORT}"
+    depends_on:
+      - mongodb
+    environment:
+      - ${MONGO_URL}
+    volumes:
+      - .:/app
+
+volumes:
+  mongodb_data:
